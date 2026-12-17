@@ -31,9 +31,28 @@ import (
 	"github.com/cert-manager/csi-lib/metadata"
 )
 
-// generatePrivateKey generates an ECDSA private key, which is the only currently supported type
-func generatePrivateKey(_ metadata.Metadata) (crypto.PrivateKey, error) {
-	return ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+// KeyCurve returns the elliptic curve named by name: "P-256", "P-384" or "P-521". An empty name is P-256, the default.
+func KeyCurve(name string) (elliptic.Curve, error) {
+	switch name {
+	case "", "P-256":
+		return elliptic.P256(), nil
+	case "P-384":
+		return elliptic.P384(), nil
+	case "P-521":
+		return elliptic.P521(), nil
+	}
+	return nil, fmt.Errorf("unsupported leaf key curve %q: want P-256, P-384 or P-521", name)
+}
+
+// generatePrivateKey returns a function that generates an ECDSA private key on curve (P-256 when nil), which is the
+// only currently supported key type.
+func generatePrivateKey(curve elliptic.Curve) func(metadata.Metadata) (crypto.PrivateKey, error) {
+	if curve == nil {
+		curve = elliptic.P256()
+	}
+	return func(_ metadata.Metadata) (crypto.PrivateKey, error) {
+		return ecdsa.GenerateKey(curve, rand.Reader)
+	}
 }
 
 // signRequest signs the given X.509 certificate request with the given key.
