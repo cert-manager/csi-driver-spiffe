@@ -88,7 +88,13 @@ func NewCommand(ctx context.Context) *cobra.Command {
 				return err
 			}
 
+			leafKeyCurve, err := driver.KeyCurve(opts.CertManager.LeafKeyCurve)
+			if err != nil {
+				return err
+			}
+
 			driver, err := driver.New(ctx, opts.Logr, driver.Options{
+				LeafKeyCurve: leafKeyCurve,
 				DriverName: opts.DriverName,
 				NodeID:     opts.Driver.NodeID,
 				Endpoint:   opts.Driver.Endpoint,

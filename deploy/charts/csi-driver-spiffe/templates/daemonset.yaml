@@ -95,6 +95,7 @@ spec:
             - --issuer-kind={{ .Values.app.issuer.kind }}
             - --issuer-group={{ .Values.app.issuer.group }}
             - --trust-domain={{ .Values.app.trustDomain }}
+            - --leaf-key-curve={{ .Values.app.leafKeyCurve }}
 
             - --file-name-certificate={{ .Values.app.driver.volumeFileName.cert }}
             - --file-name-key={{ .Values.app.driver.volumeFileName.key }}
