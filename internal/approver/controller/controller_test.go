@@ -32,7 +32,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	apiequality "k8s.io/apimachinery/pkg/api/equality"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/klog/v2/ktesting"
 	fakeclock "k8s.io/utils/clock/testing"
 	ctrl "sigs.k8s.io/controller-runtime"
@@ -101,8 +100,8 @@ func Test_Reconcile(t *testing.T) {
 		"if evaluator returns error, update Denied with error": {
 			existingCRObjects: []client.Object{
 				&cmapi.CertificateRequest{
-					TypeMeta:   metav1.TypeMeta{Kind: "CertificateRequest", APIVersion: "cert-manager.io/v1"},
-					ObjectMeta: metav1.ObjectMeta{Namespace: "test-ns", Name: "test-cr", ResourceVersion: "10", Annotations: spiffeAnnotations},
+					Kind: "CertificateRequest", APIVersion: "cert-manager.io/v1",
+					Namespace: "test-ns", Name: "test-cr", ResourceVersion: "10", Annotations: spiffeAnnotations,
 				},
 			},
 			expResult: ctrl.Result{},
@@ -112,7 +111,7 @@ func Test_Reconcile(t *testing.T) {
 			expError: false,
 			expObjects: []client.Object{
 				&cmapi.CertificateRequest{
-					ObjectMeta: metav1.ObjectMeta{Namespace: "test-ns", Name: "test-cr", ResourceVersion: "11", Annotations: spiffeAnnotations},
+					Namespace: "test-ns", Name: "test-cr", ResourceVersion: "11", Annotations: spiffeAnnotations,
 					Status: cmapi.CertificateRequestStatus{
 						Conditions: []cmapi.CertificateRequestCondition{
 							{
@@ -130,8 +129,8 @@ func Test_Reconcile(t *testing.T) {
 		"if evaluator doesn't return error, update Approved": {
 			existingCRObjects: []client.Object{
 				&cmapi.CertificateRequest{
-					TypeMeta:   metav1.TypeMeta{Kind: "CertificateRequest", APIVersion: "cert-manager.io/v1"},
-					ObjectMeta: metav1.ObjectMeta{Namespace: "test-ns", Name: "test-cr", ResourceVersion: "10", Annotations: spiffeAnnotations},
+					Kind: "CertificateRequest", APIVersion: "cert-manager.io/v1",
+					Namespace: "test-ns", Name: "test-cr", ResourceVersion: "10", Annotations: spiffeAnnotations,
 				},
 			},
 			expResult: ctrl.Result{},
@@ -141,7 +140,7 @@ func Test_Reconcile(t *testing.T) {
 			expError: false,
 			expObjects: []client.Object{
 				&cmapi.CertificateRequest{
-					ObjectMeta: metav1.ObjectMeta{Namespace: "test-ns", Name: "test-cr", ResourceVersion: "11", Annotations: spiffeAnnotations},
+					Namespace: "test-ns", Name: "test-cr", ResourceVersion: "11", Annotations: spiffeAnnotations,
 					Status: cmapi.CertificateRequestStatus{
 						Conditions: []cmapi.CertificateRequestCondition{
 							{
@@ -159,9 +158,9 @@ func Test_Reconcile(t *testing.T) {
 		"auto-approve: unannotated request targeting non-SPIFFE issuer is Approved": {
 			existingCRObjects: []client.Object{
 				&cmapi.CertificateRequest{
-					TypeMeta:   metav1.TypeMeta{Kind: "CertificateRequest", APIVersion: "cert-manager.io/v1"},
-					ObjectMeta: metav1.ObjectMeta{Namespace: "test-ns", Name: "test-cr", ResourceVersion: "10"},
-					Spec:       cmapi.CertificateRequestSpec{IssuerRef: otherIssuerRef},
+					Kind: "CertificateRequest", APIVersion: "cert-manager.io/v1",
+					Namespace: "test-ns", Name: "test-cr", ResourceVersion: "10",
+					Spec: cmapi.CertificateRequestSpec{IssuerRef: otherIssuerRef},
 				},
 			},
 			evaluator:            fake.New(),
@@ -171,8 +170,8 @@ func Test_Reconcile(t *testing.T) {
 			expError:             false,
 			expObjects: []client.Object{
 				&cmapi.CertificateRequest{
-					ObjectMeta: metav1.ObjectMeta{Namespace: "test-ns", Name: "test-cr", ResourceVersion: "11"},
-					Spec:       cmapi.CertificateRequestSpec{IssuerRef: otherIssuerRef},
+					Namespace: "test-ns", Name: "test-cr", ResourceVersion: "11",
+					Spec: cmapi.CertificateRequestSpec{IssuerRef: otherIssuerRef},
 					Status: cmapi.CertificateRequestStatus{
 						Conditions: []cmapi.CertificateRequestCondition{
 							{
@@ -190,9 +189,9 @@ func Test_Reconcile(t *testing.T) {
 		"auto-approve: unannotated request targeting SPIFFE issuer is Denied": {
 			existingCRObjects: []client.Object{
 				&cmapi.CertificateRequest{
-					TypeMeta:   metav1.TypeMeta{Kind: "CertificateRequest", APIVersion: "cert-manager.io/v1"},
-					ObjectMeta: metav1.ObjectMeta{Namespace: "test-ns", Name: "test-cr", ResourceVersion: "10"},
-					Spec:       cmapi.CertificateRequestSpec{IssuerRef: spiffeIssuerRef},
+					Kind: "CertificateRequest", APIVersion: "cert-manager.io/v1",
+					Namespace: "test-ns", Name: "test-cr", ResourceVersion: "10",
+					Spec: cmapi.CertificateRequestSpec{IssuerRef: spiffeIssuerRef},
 				},
 			},
 			evaluator:            fake.New(),
@@ -202,8 +201,8 @@ func Test_Reconcile(t *testing.T) {
 			expError:             false,
 			expObjects: []client.Object{
 				&cmapi.CertificateRequest{
-					ObjectMeta: metav1.ObjectMeta{Namespace: "test-ns", Name: "test-cr", ResourceVersion: "11"},
-					Spec:       cmapi.CertificateRequestSpec{IssuerRef: spiffeIssuerRef},
+					Namespace: "test-ns", Name: "test-cr", ResourceVersion: "11",
+					Spec: cmapi.CertificateRequestSpec{IssuerRef: spiffeIssuerRef},
 					Status: cmapi.CertificateRequestStatus{
 						Conditions: []cmapi.CertificateRequestCondition{
 							{
@@ -221,8 +220,8 @@ func Test_Reconcile(t *testing.T) {
 		"auto-approve: unannotated request with SPIFFE URI SAN is Denied": {
 			existingCRObjects: []client.Object{
 				&cmapi.CertificateRequest{
-					TypeMeta:   metav1.TypeMeta{Kind: "CertificateRequest", APIVersion: "cert-manager.io/v1"},
-					ObjectMeta: metav1.ObjectMeta{Namespace: "test-ns", Name: "test-cr", ResourceVersion: "10"},
+					Kind: "CertificateRequest", APIVersion: "cert-manager.io/v1",
+					Namespace: "test-ns", Name: "test-cr", ResourceVersion: "10",
 					Spec: cmapi.CertificateRequestSpec{
 						IssuerRef: otherIssuerRef,
 						Request:   spiffeCSRPEM.Bytes(),
@@ -236,7 +235,7 @@ func Test_Reconcile(t *testing.T) {
 			expError:             false,
 			expObjects: []client.Object{
 				&cmapi.CertificateRequest{
-					ObjectMeta: metav1.ObjectMeta{Namespace: "test-ns", Name: "test-cr", ResourceVersion: "11"},
+					Namespace: "test-ns", Name: "test-cr", ResourceVersion: "11",
 					Spec: cmapi.CertificateRequestSpec{
 						IssuerRef: otherIssuerRef,
 						Request:   spiffeCSRPEM.Bytes(),
@@ -276,7 +275,7 @@ func Test_Reconcile(t *testing.T) {
 				autoApproveNonSPIFFE: test.autoApproveNonSPIFFE,
 			}
 
-			result, err := a.Reconcile(t.Context(), ctrl.Request{NamespacedName: types.NamespacedName{Namespace: "test-ns", Name: "test-cr"}})
+			result, err := a.Reconcile(t.Context(), ctrl.Request{Namespace: "test-ns", Name: "test-cr"})
 			assert.Equalf(t, test.expError, err != nil, "%v", err)
 			assert.Equal(t, test.expResult, result)
 

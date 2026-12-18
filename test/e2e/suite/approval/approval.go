@@ -57,15 +57,13 @@ var _ = framework.CasesDescribe("Approval", func() {
 		Expect(err).NotTo(HaveOccurred())
 
 		serviceAccount = corev1.ServiceAccount{
-			ObjectMeta: metav1.ObjectMeta{Namespace: f.Namespace.Name, GenerateName: "csi-driver-spiffe-approval-test-"},
+			Namespace: f.Namespace.Name, GenerateName: "csi-driver-spiffe-approval-test-",
 		}
 		Expect(f.Client().Create(f.Context(), &serviceAccount)).NotTo(HaveOccurred())
 
 		role = rbacv1.Role{
-			ObjectMeta: metav1.ObjectMeta{
-				GenerateName: "csi-driver-spiffe-approval-test-",
-				Namespace:    f.Namespace.Name,
-			},
+			GenerateName: "csi-driver-spiffe-approval-test-",
+			Namespace:    f.Namespace.Name,
 			Rules: []rbacv1.PolicyRule{{
 				Verbs:     []string{"create"},
 				APIGroups: []string{"cert-manager.io"},
@@ -75,10 +73,8 @@ var _ = framework.CasesDescribe("Approval", func() {
 		Expect(f.Client().Create(f.Context(), &role)).NotTo(HaveOccurred())
 
 		rolebinding = rbacv1.RoleBinding{
-			ObjectMeta: metav1.ObjectMeta{
-				GenerateName: "csi-driver-spiffe-approval-test-",
-				Namespace:    f.Namespace.Name,
-			},
+			GenerateName: "csi-driver-spiffe-approval-test-",
+			Namespace:    f.Namespace.Name,
 			RoleRef: rbacv1.RoleRef{
 				APIGroup: "rbac.authorization.k8s.io",
 				Kind:     "Role",
@@ -109,12 +105,10 @@ var _ = framework.CasesDescribe("Approval", func() {
 		By("Creating valid request")
 		spiffeID := fmt.Sprintf("spiffe://foo.bar/ns/%s/sa/%s", f.Namespace.Name, serviceAccount.Name)
 		certificateRequest := cmapi.CertificateRequest{
-			ObjectMeta: metav1.ObjectMeta{
-				GenerateName: "test-request-",
-				Namespace:    f.Namespace.Name,
-				Annotations: map[string]string{
-					annotations.SPIFFEIdentityAnnnotationKey: spiffeID,
-				},
+			GenerateName: "test-request-",
+			Namespace:    f.Namespace.Name,
+			Annotations: map[string]string{
+				annotations.SPIFFEIdentityAnnnotationKey: spiffeID,
 			},
 			Spec: cmapi.CertificateRequestSpec{
 				Request:   genCSRPEM(pk, cmapi.ECDSAKeyAlgorithm, spiffeID),
@@ -138,12 +132,10 @@ var _ = framework.CasesDescribe("Approval", func() {
 
 		spiffeID := fmt.Sprintf("spiffe://foo.bar/ns/%s/sa/%s", f.Namespace.Name, serviceAccount.Name)
 		certificateRequest := cmapi.CertificateRequest{
-			ObjectMeta: metav1.ObjectMeta{
-				GenerateName: "test-request-",
-				Namespace:    f.Namespace.Name,
-				Annotations: map[string]string{
-					annotations.SPIFFEIdentityAnnnotationKey: spiffeID,
-				},
+			GenerateName: "test-request-",
+			Namespace:    f.Namespace.Name,
+			Annotations: map[string]string{
+				annotations.SPIFFEIdentityAnnnotationKey: spiffeID,
 			},
 			Spec: cmapi.CertificateRequestSpec{
 				Request:   genCSRPEM(pk, cmapi.ECDSAKeyAlgorithm, spiffeID),
@@ -168,12 +160,10 @@ var _ = framework.CasesDescribe("Approval", func() {
 		wrongSPIFFEID := fmt.Sprintf("spiffe://foo.bar/ns/%s/sa/%s", f.Namespace.Name, "not-the-right-sa")
 
 		certificateRequest := cmapi.CertificateRequest{
-			ObjectMeta: metav1.ObjectMeta{
-				GenerateName: "test-request-",
-				Namespace:    f.Namespace.Name,
-				Annotations: map[string]string{
-					annotations.SPIFFEIdentityAnnnotationKey: wrongSPIFFEID,
-				},
+			GenerateName: "test-request-",
+			Namespace:    f.Namespace.Name,
+			Annotations: map[string]string{
+				annotations.SPIFFEIdentityAnnnotationKey: wrongSPIFFEID,
 			},
 			Spec: cmapi.CertificateRequestSpec{
 				Request:   genCSRPEM(pk, cmapi.ECDSAKeyAlgorithm, wrongSPIFFEID),
@@ -198,12 +188,10 @@ var _ = framework.CasesDescribe("Approval", func() {
 		spiffeID := fmt.Sprintf("spiffe://foo.bar/ns/%s/sa/%s", f.Namespace.Name, serviceAccount.Name)
 
 		certificateRequest := cmapi.CertificateRequest{
-			ObjectMeta: metav1.ObjectMeta{
-				GenerateName: "test-request-",
-				Namespace:    f.Namespace.Name,
-				Annotations: map[string]string{
-					annotations.SPIFFEIdentityAnnnotationKey: spiffeID,
-				},
+			GenerateName: "test-request-",
+			Namespace:    f.Namespace.Name,
+			Annotations: map[string]string{
+				annotations.SPIFFEIdentityAnnnotationKey: spiffeID,
 			},
 			Spec: cmapi.CertificateRequestSpec{
 				Request:   genCSRPEM(pk, cmapi.ECDSAKeyAlgorithm, spiffeID),
@@ -231,12 +219,10 @@ var _ = framework.CasesDescribe("Approval", func() {
 		spiffeID := fmt.Sprintf("spiffe://foo.bar/ns/%s/sa/%s", f.Namespace.Name, serviceAccount.Name)
 
 		certificateRequest := cmapi.CertificateRequest{
-			ObjectMeta: metav1.ObjectMeta{
-				GenerateName: "test-request-",
-				Namespace:    f.Namespace.Name,
-				Annotations: map[string]string{
-					annotations.SPIFFEIdentityAnnnotationKey: spiffeID,
-				},
+			GenerateName: "test-request-",
+			Namespace:    f.Namespace.Name,
+			Annotations: map[string]string{
+				annotations.SPIFFEIdentityAnnnotationKey: spiffeID,
 			},
 			Spec: cmapi.CertificateRequestSpec{
 				Request:   genCSRPEM(pk, cmapi.RSAKeyAlgorithm, spiffeID),

@@ -165,9 +165,7 @@ func dummyIssuerCleanupFunc() error {
 // returns, regardless of whether it returned an error or not
 func CreateSelfSignedIssuer(f *framework.Framework) (*cmmeta.IssuerReference, IssuerCleanupFunc, error) {
 	iss := &cmapi.ClusterIssuer{
-		ObjectMeta: metav1.ObjectMeta{
-			GenerateName: "selfsigned-clusterissuer-",
-		},
+		GenerateName: "selfsigned-clusterissuer-",
 		Spec: cmapi.IssuerSpec{
 			IssuerConfig: cmapi.IssuerConfig{
 				SelfSigned: &cmapi.SelfSignedIssuer{},
@@ -262,9 +260,7 @@ func CreateNewCAIssuer(f *framework.Framework) (*cmmeta.IssuerReference, *CertBu
 	}
 
 	iss := &cmapi.ClusterIssuer{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: fmt.Sprintf("ca-issuer-%s", certSecretName),
-		},
+		Name: fmt.Sprintf("ca-issuer-%s", certSecretName),
 		Spec: cmapi.IssuerSpec{
 			IssuerConfig: cmapi.IssuerConfig{
 				CA: &cmapi.CAIssuer{

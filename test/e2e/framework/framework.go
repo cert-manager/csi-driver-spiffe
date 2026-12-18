@@ -23,7 +23,6 @@ import (
 	cmapi "github.com/cert-manager/cert-manager/pkg/apis/certmanager/v1"
 	corev1 "k8s.io/api/core/v1"
 	rbacv1 "k8s.io/api/rbac/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
@@ -74,7 +73,7 @@ func (f *Framework) BeforeEach() {
 	Expect(err).NotTo(HaveOccurred())
 
 	By("Creating test Namespace")
-	f.Namespace = corev1.Namespace{ObjectMeta: metav1.ObjectMeta{GenerateName: "test-csi-driver-spiffe-"}}
+	f.Namespace = corev1.Namespace{GenerateName: "test-csi-driver-spiffe-"}
 	Expect(f.client.Create(f.ctx, &f.Namespace)).NotTo(HaveOccurred())
 }
 
