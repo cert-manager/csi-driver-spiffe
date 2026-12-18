@@ -74,7 +74,7 @@ func (f *Framework) BeforeEach() {
 	Expect(err).NotTo(HaveOccurred())
 
 	By("Creating test Namespace")
-	f.Namespace = corev1.Namespace{ObjectMeta: metav1.ObjectMeta{GenerateName: "test-csi-driver-spiffe-"}}
+	f.Namespace = corev1.Namespace{GenerateName: "test-csi-driver-spiffe-"}
 	Expect(f.client.Create(f.ctx, &f.Namespace)).NotTo(HaveOccurred())
 }
 

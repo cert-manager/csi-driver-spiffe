@@ -67,9 +67,7 @@ var _ = Context("Approval", func() {
 		Expect(err).NotTo(HaveOccurred())
 
 		namespace = corev1.Namespace{
-			ObjectMeta: metav1.ObjectMeta{
-				GenerateName: "test-csi-driver-spiffe-",
-			},
+			GenerateName: "test-csi-driver-spiffe-",
 		}
 		Expect(cl.Create(ctx, &namespace)).NotTo(HaveOccurred())
 
@@ -116,12 +114,10 @@ var _ = Context("Approval", func() {
 
 	It("should ignore CertificateRequests that are missing the identity annotation", func() {
 		cr := cmapi.CertificateRequest{
-			ObjectMeta: metav1.ObjectMeta{
-				GenerateName: "cert-manager-csi-driver-spiffe-",
-				Namespace:    namespace.Name,
-				Annotations:  map[string]string{
-					// intentionally left blank
-				},
+			GenerateName: "cert-manager-csi-driver-spiffe-",
+			Namespace:    namespace.Name,
+			Annotations:  map[string]string{
+				// intentionally left blank
 			},
 			Spec: cmapi.CertificateRequestSpec{
 				Request:   []byte("request"),
@@ -144,12 +140,10 @@ var _ = Context("Approval", func() {
 		})
 
 		cr := cmapi.CertificateRequest{
-			ObjectMeta: metav1.ObjectMeta{
-				GenerateName: "cert-manager-csi-driver-spiffe-",
-				Namespace:    namespace.Name,
-				Annotations: map[string]string{
-					annotations.SPIFFEIdentityAnnnotationKey: "sentinel",
-				},
+			GenerateName: "cert-manager-csi-driver-spiffe-",
+			Namespace:    namespace.Name,
+			Annotations: map[string]string{
+				annotations.SPIFFEIdentityAnnnotationKey: "sentinel",
 			},
 			Spec: cmapi.CertificateRequestSpec{
 				Request:   []byte("request"),
@@ -172,12 +166,10 @@ var _ = Context("Approval", func() {
 		})
 
 		cr := cmapi.CertificateRequest{
-			ObjectMeta: metav1.ObjectMeta{
-				GenerateName: "cert-manager-csi-driver-spiffe-",
-				Namespace:    namespace.Name,
-				Annotations: map[string]string{
-					annotations.SPIFFEIdentityAnnnotationKey: "sentinel",
-				},
+			GenerateName: "cert-manager-csi-driver-spiffe-",
+			Namespace:    namespace.Name,
+			Annotations: map[string]string{
+				annotations.SPIFFEIdentityAnnnotationKey: "sentinel",
 			},
 			Spec: cmapi.CertificateRequestSpec{
 				Request:   []byte("request"),

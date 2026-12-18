@@ -42,20 +42,16 @@ var _ = framework.CasesDescribe("FSGroup", func() {
 		rolebinding    rbacv1.RoleBinding
 
 		podTemplate = corev1.Pod{
-			ObjectMeta: metav1.ObjectMeta{
-				GenerateName: "test-pod-",
-				Namespace:    f.Namespace.Name,
-			},
+			GenerateName: "test-pod-",
+			Namespace:    f.Namespace.Name,
 			Spec: corev1.PodSpec{
 				Volumes: []corev1.Volume{{
 					Name: "csi-driver-spiffe",
-					VolumeSource: corev1.VolumeSource{
-						CSI: &corev1.CSIVolumeSource{
-							Driver:   "spiffe.csi.cert-manager.io",
-							ReadOnly: new(true),
-							VolumeAttributes: map[string]string{
-								"spiffe.csi.cert-manager.io/fs-group": "1541",
-							},
+					CSI: &corev1.CSIVolumeSource{
+						Driver:   "spiffe.csi.cert-manager.io",
+						ReadOnly: new(true),
+						VolumeAttributes: map[string]string{
+							"spiffe.csi.cert-manager.io/fs-group": "1541",
 						},
 					},
 				}},
@@ -84,18 +80,14 @@ var _ = framework.CasesDescribe("FSGroup", func() {
 	JustBeforeEach(func() {
 		By("Creating test resources")
 		serviceAccount = corev1.ServiceAccount{
-			ObjectMeta: metav1.ObjectMeta{
-				GenerateName: "test-pod-",
-				Namespace:    f.Namespace.Name,
-			},
+			GenerateName: "test-pod-",
+			Namespace:    f.Namespace.Name,
 		}
 		Expect(f.Client().Create(f.Context(), &serviceAccount)).NotTo(HaveOccurred())
 
 		role = rbacv1.Role{
-			ObjectMeta: metav1.ObjectMeta{
-				GenerateName: "test-pod-",
-				Namespace:    f.Namespace.Name,
-			},
+			GenerateName: "test-pod-",
+			Namespace:    f.Namespace.Name,
 			Rules: []rbacv1.PolicyRule{{
 				Verbs:     []string{"create"},
 				APIGroups: []string{"cert-manager.io"},
@@ -105,10 +97,8 @@ var _ = framework.CasesDescribe("FSGroup", func() {
 		Expect(f.Client().Create(f.Context(), &role)).NotTo(HaveOccurred())
 
 		rolebinding = rbacv1.RoleBinding{
-			ObjectMeta: metav1.ObjectMeta{
-				GenerateName: "test-pod-",
-				Namespace:    f.Namespace.Name,
-			},
+			GenerateName: "test-pod-",
+			Namespace:    f.Namespace.Name,
 			RoleRef: rbacv1.RoleRef{
 				APIGroup: "rbac.authorization.k8s.io",
 				Kind:     "Role",

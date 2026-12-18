@@ -50,15 +50,13 @@ var _ = framework.CasesDescribe("RuntimeConfiguration", func() {
 		By("Creating test resources")
 
 		serviceAccount = corev1.ServiceAccount{
-			ObjectMeta: metav1.ObjectMeta{Namespace: f.Namespace.Name, GenerateName: "csi-driver-spiffe-e2e-sa-"},
+			Namespace: f.Namespace.Name, GenerateName: "csi-driver-spiffe-e2e-sa-",
 		}
 		Expect(f.Client().Create(f.Context(), &serviceAccount)).NotTo(HaveOccurred())
 
 		role = rbacv1.Role{
-			ObjectMeta: metav1.ObjectMeta{
-				GenerateName: "csi-driver-spiffe-e2e-role-",
-				Namespace:    f.Namespace.Name,
-			},
+			GenerateName: "csi-driver-spiffe-e2e-role-",
+			Namespace:    f.Namespace.Name,
 			Rules: []rbacv1.PolicyRule{{
 				Verbs:     []string{"create"},
 				APIGroups: []string{"cert-manager.io"},
@@ -68,10 +66,8 @@ var _ = framework.CasesDescribe("RuntimeConfiguration", func() {
 		Expect(f.Client().Create(f.Context(), &role)).NotTo(HaveOccurred())
 
 		rolebinding = rbacv1.RoleBinding{
-			ObjectMeta: metav1.ObjectMeta{
-				GenerateName: "csi-driver-spiffe-e2e-rolebinding-",
-				Namespace:    f.Namespace.Name,
-			},
+			GenerateName: "csi-driver-spiffe-e2e-rolebinding-",
+			Namespace:    f.Namespace.Name,
 			RoleRef: rbacv1.RoleRef{
 				APIGroup: "rbac.authorization.k8s.io",
 				Kind:     "Role",
@@ -86,20 +82,16 @@ var _ = framework.CasesDescribe("RuntimeConfiguration", func() {
 		Expect(f.Client().Create(f.Context(), &rolebinding)).NotTo(HaveOccurred())
 
 		podTemplate = corev1.Pod{
-			ObjectMeta: metav1.ObjectMeta{
-				GenerateName: "test-pod-",
-				Namespace:    f.Namespace.Name,
-			},
+			GenerateName: "test-pod-",
+			Namespace:    f.Namespace.Name,
 			Spec: corev1.PodSpec{
 				ServiceAccountName: serviceAccount.Name,
 				Volumes: []corev1.Volume{{
 					Name: "csi-driver-spiffe",
-					VolumeSource: corev1.VolumeSource{
-						CSI: &corev1.CSIVolumeSource{
-							Driver:           "spiffe.csi.cert-manager.io",
-							ReadOnly:         new(true),
-							VolumeAttributes: map[string]string{},
-						},
+					CSI: &corev1.CSIVolumeSource{
+						Driver:           "spiffe.csi.cert-manager.io",
+						ReadOnly:         new(true),
+						VolumeAttributes: map[string]string{},
 					},
 				}},
 				Containers: []corev1.Container{
@@ -184,10 +176,8 @@ var _ = framework.CasesDescribe("RuntimeConfiguration", func() {
 		Expect(err).NotTo(HaveOccurred())
 
 		runtimeConfigMap := &corev1.ConfigMap{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      f.Config().IssuanceConfigMapName,
-				Namespace: f.Config().IssuanceConfigMapNamespace,
-			},
+			Name:      f.Config().IssuanceConfigMapName,
+			Namespace: f.Config().IssuanceConfigMapNamespace,
 			Data: map[string]string{
 				"issuer-name":  issuerRef.Name,
 				"issuer-kind":  issuerRef.Kind,
@@ -281,10 +271,8 @@ var _ = framework.CasesDescribe("RuntimeConfiguration", func() {
 		Expect(err).NotTo(HaveOccurred())
 
 		runtimeConfigMap := &corev1.ConfigMap{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      f.Config().IssuanceConfigMapName,
-				Namespace: f.Config().IssuanceConfigMapNamespace,
-			},
+			Name:      f.Config().IssuanceConfigMapName,
+			Namespace: f.Config().IssuanceConfigMapNamespace,
 			Data: map[string]string{
 				"issuer-name":  issuerRefOne.Name,
 				"issuer-kind":  issuerRefOne.Kind,

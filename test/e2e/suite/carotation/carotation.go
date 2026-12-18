@@ -50,18 +50,14 @@ var _ = framework.CasesDescribe("CA rotation", func() {
 		By("Creating 2 pods in the test namespace with CSI driver")
 
 		serviceAccount := corev1.ServiceAccount{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      "test-pod",
-				Namespace: f.Namespace.Name,
-			},
+			Name:      "test-pod",
+			Namespace: f.Namespace.Name,
 		}
 		Expect(f.Client().Create(f.Context(), &serviceAccount)).NotTo(HaveOccurred())
 
 		role := rbacv1.Role{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      "test-pod",
-				Namespace: f.Namespace.Name,
-			},
+			Name:      "test-pod",
+			Namespace: f.Namespace.Name,
 			Rules: []rbacv1.PolicyRule{{
 				Verbs:     []string{"create"},
 				APIGroups: []string{"cert-manager.io"},
@@ -71,10 +67,8 @@ var _ = framework.CasesDescribe("CA rotation", func() {
 		Expect(f.Client().Create(f.Context(), &role)).NotTo(HaveOccurred())
 
 		rolebinding := rbacv1.RoleBinding{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      "test-pod",
-				Namespace: f.Namespace.Name,
-			},
+			Name:      "test-pod",
+			Namespace: f.Namespace.Name,
 			RoleRef: rbacv1.RoleRef{
 				APIGroup: "rbac.authorization.k8s.io",
 				Kind:     "Role",
@@ -89,18 +83,14 @@ var _ = framework.CasesDescribe("CA rotation", func() {
 		Expect(f.Client().Create(f.Context(), &rolebinding)).NotTo(HaveOccurred())
 
 		pod1 := corev1.Pod{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      "test-pod-1",
-				Namespace: f.Namespace.Name,
-			},
+			Name:      "test-pod-1",
+			Namespace: f.Namespace.Name,
 			Spec: corev1.PodSpec{
 				Volumes: []corev1.Volume{{
 					Name: "csi-driver-spiffe",
-					VolumeSource: corev1.VolumeSource{
-						CSI: &corev1.CSIVolumeSource{
-							Driver:   "spiffe.csi.cert-manager.io",
-							ReadOnly: new(true),
-						},
+					CSI: &corev1.CSIVolumeSource{
+						Driver:   "spiffe.csi.cert-manager.io",
+						ReadOnly: new(true),
 					},
 				}},
 				ServiceAccountName: "test-pod",
