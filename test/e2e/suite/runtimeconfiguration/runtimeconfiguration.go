@@ -22,7 +22,6 @@ import (
 	"github.com/cert-manager/cert-manager/pkg/util/pki"
 	corev1 "k8s.io/api/core/v1"
 	rbacv1 "k8s.io/api/rbac/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
 	"github.com/cert-manager/csi-driver-spiffe/test/e2e/framework"
 	"github.com/cert-manager/csi-driver-spiffe/test/e2e/util"
