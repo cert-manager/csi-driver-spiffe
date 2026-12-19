@@ -140,6 +140,22 @@ func (a *approver) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result
 
 	// If the annotation is set we use the normal evaluation flow
 	if _, annotationExists := cr.Annotations[annotations.SPIFFEIdentityAnnnotationKey]; annotationExists {
+		// Deny annotated requests that target any other issuer. The evaluator
+		// only checks the content of the request. Without this check, anyone
+		// who can create CertificateRequests could add the annotation and have
+		// this approver approve a request for an issuer that another approver
+		// is meant to control.
+		//
+		// The driver and the approver learn about a runtime issuer change at
+		// slightly different times, so a request from the driver may be denied
+		// here just after a change. The driver treats a denial as a failed
+		// attempt and retries with a new request.
+		if cr.Spec.IssuerRef != a.runtimeConfig.Config().IssuerRef {
+			log.Info("denying request: SPIFFE certificate request does not target the configured SPIFFE issuer")
+			apiutil.SetCertificateRequestCondition(&cr, cmapi.CertificateRequestConditionDenied, cmmeta.ConditionTrue, "spiffe.csi.cert-manager.io", "Denied request: SPIFFE certificate request does not target the configured SPIFFE issuer")
+			return ctrl.Result{}, a.client.Status().Update(ctx, &cr)
+		}
+
 		if err := a.evaluator.Evaluate(&cr); err != nil {
 			log.Error(err, "denying request")
 			apiutil.SetCertificateRequestCondition(&cr, cmapi.CertificateRequestConditionDenied, cmmeta.ConditionTrue, "spiffe.csi.cert-manager.io", "Denied request: "+err.Error())

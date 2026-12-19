@@ -33,6 +33,7 @@ import (
 	"github.com/cert-manager/csi-driver-spiffe/internal/annotations"
 	"github.com/cert-manager/csi-driver-spiffe/internal/approver/controller"
 	evaluatorfake "github.com/cert-manager/csi-driver-spiffe/internal/approver/evaluator/fake"
+	"github.com/cert-manager/csi-driver-spiffe/internal/csi/runtimeconfig"
 
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
@@ -90,8 +91,9 @@ var _ = Context("Approval", func() {
 		Expect(err).NotTo(HaveOccurred())
 
 		Expect(controller.AddApprover(ctx, log, controller.Options{
-			Manager:   mgr,
-			Evaluator: evaluator,
+			Manager:       mgr,
+			Evaluator:     evaluator,
+			RuntimeConfig: runtimeconfig.NewMemory(ctx, runtimeconfig.Config{IssuerRef: issuerRef}, nil),
 		})).NotTo(HaveOccurred())
 
 		By("Running Approver controller")

@@ -115,6 +115,12 @@ func (i *internal) Evaluate(req *cmapi.CertificateRequest) error {
 			csr.DNSNames, csr.IPAddresses, csr.Subject.CommonName, csr.EmailAddresses)
 	}
 
+	// cert-manager copies the Subject of the CSR into the certificate, and a
+	// SPIFFE certificate identifies its holder only by its URI SAN.
+	if !utilpki.IsASN1SubjectEmpty(csr.RawSubject) {
+		return fmt.Errorf("forbidden subject, the Subject of the request must be empty, got=%q", csr.Subject.String())
+	}
+
 	if err := validateCSRExtentions(csr); err != nil {
 		return err
 	}
