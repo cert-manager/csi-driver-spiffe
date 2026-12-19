@@ -149,6 +149,32 @@ func Test_Evaluate(t *testing.T) {
 			},
 			expErr: true,
 		},
+		"if request contains a subject without a common name, expect error": {
+			req: func(t *testing.T) *cmapi.CertificateRequest {
+				csr, err := utilpki.GenerateCSR(&cmapi.Certificate{
+					Spec: cmapi.CertificateSpec{
+						PrivateKey: &cmapi.CertificatePrivateKey{Algorithm: cmapi.ECDSAKeyAlgorithm},
+						URIs:       []string{"spiffe://foo.bar/ns/sandbox/sa/sleep"},
+						Subject:    &cmapi.X509Subject{Organizations: []string{"example"}},
+					},
+				})
+				assert.NoError(t, err)
+				csrDER, err := utilpki.EncodeCSR(csr, pk)
+				assert.NoError(t, err)
+				csrPEM := bytes.NewBuffer([]byte{})
+				assert.NoError(t, pem.Encode(csrPEM, &pem.Block{Type: "CERTIFICATE REQUEST", Bytes: csrDER}))
+				return &cmapi.CertificateRequest{Spec: cmapi.CertificateRequestSpec{
+					Request:  csrPEM.Bytes(),
+					Duration: &metav1.Duration{Duration: time.Hour},
+					Username: "system:serviceaccount:sandbox:sleep",
+					Usages: []cmapi.KeyUsage{
+						cmapi.UsageServerAuth, cmapi.UsageClientAuth,
+						cmapi.UsageDigitalSignature, cmapi.UsageKeyEncipherment,
+					},
+				}}
+			},
+			expErr: true,
+		},
 		"if request contains email addresses, expect error": {
 			req: func(t *testing.T) *cmapi.CertificateRequest {
 				csr, err := utilpki.GenerateCSR(&cmapi.Certificate{
