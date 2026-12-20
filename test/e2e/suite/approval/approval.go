@@ -127,6 +127,34 @@ var _ = framework.CasesDescribe("Approval", func() {
 		}, "5s", "1s").Should(BeTrue(), "expected request to become approved in time")
 	})
 
+	It("should deny an otherwise valid request for another issuer", func() {
+		By("Creating valid request which targets another issuer")
+		spiffeID := fmt.Sprintf("spiffe://foo.bar/ns/%s/sa/%s", f.Namespace.Name, serviceAccount.Name)
+		otherIssuerRef := f.Config().IssuerRef
+		otherIssuerRef.Name = "not-the-spiffe-issuer"
+		certificateRequest := cmapi.CertificateRequest{
+			GenerateName: "test-request-",
+			Namespace:    f.Namespace.Name,
+			Annotations: map[string]string{
+				annotations.SPIFFEIdentityAnnnotationKey: spiffeID,
+			},
+			Spec: cmapi.CertificateRequestSpec{
+				Request:   genCSRPEM(pk, cmapi.ECDSAKeyAlgorithm, spiffeID),
+				Duration:  &metav1.Duration{Duration: time.Hour},
+				IssuerRef: otherIssuerRef,
+				IsCA:      false,
+				Usages:    []cmapi.KeyUsage{cmapi.UsageDigitalSignature, cmapi.UsageKeyEncipherment, cmapi.UsageClientAuth, cmapi.UsageServerAuth},
+			},
+		}
+		Expect(cl.Create(f.Context(), &certificateRequest)).NotTo(HaveOccurred())
+
+		By("Waiting for request to be denied")
+		Eventually(func() bool {
+			Expect(f.Client().Get(f.Context(), client.ObjectKeyFromObject(&certificateRequest), &certificateRequest)).NotTo(HaveOccurred())
+			return apiutil.CertificateRequestIsDenied(&certificateRequest)
+		}, "5s", "1s").Should(BeTrue(), "expected request to be denied in time")
+	})
+
 	It("should deny a request with the wrong duration", func() {
 		By("Creating request with wrong duration")
 

@@ -102,16 +102,19 @@ func Test_Reconcile(t *testing.T) {
 				&cmapi.CertificateRequest{
 					Kind: "CertificateRequest", APIVersion: "cert-manager.io/v1",
 					Namespace: "test-ns", Name: "test-cr", ResourceVersion: "10", Annotations: spiffeAnnotations,
+					Spec: cmapi.CertificateRequestSpec{IssuerRef: spiffeIssuerRef},
 				},
 			},
 			expResult: ctrl.Result{},
 			evaluator: fake.New().WithEvaluate(func(_ *cmapi.CertificateRequest) error {
 				return errors.New("this is an error")
 			}),
-			expError: false,
+			runtimeConfig: spiffeRuntimeConfig,
+			expError:      false,
 			expObjects: []client.Object{
 				&cmapi.CertificateRequest{
 					Namespace: "test-ns", Name: "test-cr", ResourceVersion: "11", Annotations: spiffeAnnotations,
+					Spec: cmapi.CertificateRequestSpec{IssuerRef: spiffeIssuerRef},
 					Status: cmapi.CertificateRequestStatus{
 						Conditions: []cmapi.CertificateRequestCondition{
 							{
@@ -131,16 +134,19 @@ func Test_Reconcile(t *testing.T) {
 				&cmapi.CertificateRequest{
 					Kind: "CertificateRequest", APIVersion: "cert-manager.io/v1",
 					Namespace: "test-ns", Name: "test-cr", ResourceVersion: "10", Annotations: spiffeAnnotations,
+					Spec: cmapi.CertificateRequestSpec{IssuerRef: spiffeIssuerRef},
 				},
 			},
 			expResult: ctrl.Result{},
 			evaluator: fake.New().WithEvaluate(func(_ *cmapi.CertificateRequest) error {
 				return nil
 			}),
-			expError: false,
+			runtimeConfig: spiffeRuntimeConfig,
+			expError:      false,
 			expObjects: []client.Object{
 				&cmapi.CertificateRequest{
 					Namespace: "test-ns", Name: "test-cr", ResourceVersion: "11", Annotations: spiffeAnnotations,
+					Spec: cmapi.CertificateRequestSpec{IssuerRef: spiffeIssuerRef},
 					Status: cmapi.CertificateRequestStatus{
 						Conditions: []cmapi.CertificateRequestCondition{
 							{
@@ -148,6 +154,39 @@ func Test_Reconcile(t *testing.T) {
 								Status:             cmmeta.ConditionTrue,
 								Reason:             "spiffe.csi.cert-manager.io",
 								Message:            "Approved request",
+								LastTransitionTime: fixedmetatime,
+							},
+						},
+					},
+				},
+			},
+		},
+		"if annotated request targets another issuer, update Denied without evaluating": {
+			existingCRObjects: []client.Object{
+				&cmapi.CertificateRequest{
+					Kind: "CertificateRequest", APIVersion: "cert-manager.io/v1",
+					Namespace: "test-ns", Name: "test-cr", ResourceVersion: "10", Annotations: spiffeAnnotations,
+					Spec: cmapi.CertificateRequestSpec{IssuerRef: otherIssuerRef},
+				},
+			},
+			expResult: ctrl.Result{},
+			evaluator: fake.New().WithEvaluate(func(_ *cmapi.CertificateRequest) error {
+				t.Error("evaluator must not be called for a request that targets another issuer")
+				return nil
+			}),
+			runtimeConfig: spiffeRuntimeConfig,
+			expError:      false,
+			expObjects: []client.Object{
+				&cmapi.CertificateRequest{
+					Namespace: "test-ns", Name: "test-cr", ResourceVersion: "11", Annotations: spiffeAnnotations,
+					Spec: cmapi.CertificateRequestSpec{IssuerRef: otherIssuerRef},
+					Status: cmapi.CertificateRequestStatus{
+						Conditions: []cmapi.CertificateRequestCondition{
+							{
+								Type:               cmapi.CertificateRequestConditionDenied,
+								Status:             cmmeta.ConditionTrue,
+								Reason:             "spiffe.csi.cert-manager.io",
+								Message:            "Denied request: SPIFFE certificate request does not target the configured SPIFFE issuer",
 								LastTransitionTime: fixedmetatime,
 							},
 						},
