@@ -24,7 +24,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	corev1 "k8s.io/api/core/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/watch"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
@@ -39,7 +38,8 @@ func Test_ConfigMap_ChangeWhileNotWatching(t *testing.T) {
 	runtime := Config{IssuerRef: cmmeta.IssuerReference{Name: "runtime", Kind: "Issuer", Group: "example.com"}}
 
 	cm := &corev1.ConfigMap{
-		ObjectMeta: metav1.ObjectMeta{Name: "runtime-config", Namespace: "cert-manager"},
+		Name:      "runtime-config",
+		Namespace: "cert-manager",
 		Data: map[string]string{
 			issuerNameKey:  runtime.IssuerRef.Name,
 			issuerKindKey:  runtime.IssuerRef.Kind,
