@@ -13,7 +13,7 @@ require (
 	github.com/onsi/gomega v1.46.0
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/pflag v1.1.0
-	github.com/spiffe/go-spiffe/v2 v2.10.0
+	github.com/spiffe/go-spiffe/v2 v2.11.0
 	github.com/stretchr/testify v1.12.1
 	k8s.io/api v0.37.4
 	k8s.io/apimachinery v0.37.4
@@ -97,7 +97,7 @@ require (
 	golang.org/x/tools v0.54.0 // indirect
 	gomodules.xyz/jsonpatch/v2 v2.5.0 // indirect
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20261118221215-c8830f628b3f // indirect
-	google.golang.org/grpc v1.85.0 // indirect
+	google.golang.org/grpc v1.85.1 // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
 	gopkg.in/evanphx/json-patch.v4 v4.13.0 // indirect
 	gopkg.in/inf.v0 v0.9.1 // indirect
