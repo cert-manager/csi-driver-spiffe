@@ -26,7 +26,9 @@ import (
 	cmmeta "github.com/cert-manager/cert-manager/pkg/apis/meta/v1"
 	"github.com/go-logr/logr"
 	corev1 "k8s.io/api/core/v1"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/fields"
+	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/watch"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
@@ -89,18 +91,37 @@ func NewConfigMap(ctx context.Context, k8sClient client.WithWatch, configMapName
 }
 
 // start watches the ConfigMap for changes and updates the active configuration.
-// It is intended to be run in a goroutine and retries on failure with a 5s
-// delay. It returns when ctx is cancelled.
+// Each time it starts a watch it first lists the ConfigMap and applies what it
+// finds, so that a change which happens while no watch is running is not
+// missed. It is intended to be run in a goroutine and retries on failure with a
+// 5s delay. It returns when ctx is cancelled.
 func (c *configmap) start(ctx context.Context) {
 LOOP:
 	for {
 		c.log.Info("Starting / restarting watcher for runtime configuration")
 		cmList := &corev1.ConfigMapList{}
-
-		watcher, err := c.k8sClient.Watch(ctx, cmList, &client.ListOptions{
+		opts := &client.ListOptions{
 			FieldSelector: fields.OneTermEqualSelector("metadata.name", c.configMapName),
 			Namespace:     c.configMapNamespace,
-		})
+		}
+
+		if err := c.k8sClient.List(ctx, cmList, opts); err != nil {
+			c.log.Error(err, "Failed to list runtime configuration ConfigMap; will retry in 5s")
+			time.Sleep(5 * time.Second)
+			continue
+		}
+
+		if len(cmList.Items) == 0 {
+			c.handleDeletion()
+		} else if err := c.handleChange(&cmList.Items[0]); err != nil {
+			c.log.Error(err, "Failed to handle runtime configuration for issuerRef")
+		}
+
+		// Watch from the listed resource version, so that no event between the
+		// list and the watch is missed.
+		opts.Raw = &metav1.ListOptions{ResourceVersion: cmList.ResourceVersion}
+
+		watcher, err := c.k8sClient.Watch(ctx, cmList, opts)
 		if err != nil {
 			c.log.Error(err, "Failed to create ConfigMap watcher; will retry in 5s")
 			time.Sleep(5 * time.Second)
@@ -126,12 +147,12 @@ LOOP:
 					c.handleDeletion()
 
 				case watch.Added:
-					if err := c.handleChange(event); err != nil {
+					if err := c.handleChange(event.Object); err != nil {
 						c.log.Error(err, "Failed to handle new runtime configuration for issuerRef")
 					}
 
 				case watch.Modified:
-					if err := c.handleChange(event); err != nil {
+					if err := c.handleChange(event.Object); err != nil {
 						c.log.Error(err, "Failed to handle runtime configuration issuerRef change")
 					}
 
@@ -156,10 +177,9 @@ LOOP:
 	c.log.Info("Stopped runtime configuration watcher")
 }
 
-// handleChange updates the active configuration from the ConfigMap data in the
-// event and broadcasts to subscribers.
-func (c *configmap) handleChange(event watch.Event) error {
-	cm, ok := event.Object.(*corev1.ConfigMap)
+// handleChange updates the active configuration from the ConfigMap data.
+func (c *configmap) handleChange(obj runtime.Object) error {
+	cm, ok := obj.(*corev1.ConfigMap)
 	if !ok {
 		return fmt.Errorf("got unexpected type for runtime configuration source; this is likely a programming error")
 	}
@@ -191,6 +211,10 @@ func (c *configmap) handleChange(event watch.Event) error {
 	c.lock.Lock()
 	defer c.lock.Unlock()
 
+	if c.active.IssuerRef == issuerRef {
+		return nil
+	}
+
 	c.active = Config{IssuerRef: issuerRef}
 	c.log.Info("Changed active issuerRef in response to runtime configuration ConfigMap",
 		"issuer-name", c.active.IssuerRef.Name,
@@ -205,6 +229,10 @@ func (c *configmap) handleChange(event watch.Event) error {
 func (c *configmap) handleDeletion() {
 	c.lock.Lock()
 	defer c.lock.Unlock()
+
+	if c.active == c.static {
+		return
+	}
 
 	if c.static.IssuerRef.Name == "" {
 		c.log.Info("Runtime issuance configuration was deleted and no issuerRef was configured at install time; issuance will fail until runtime configuration is reinstated")
