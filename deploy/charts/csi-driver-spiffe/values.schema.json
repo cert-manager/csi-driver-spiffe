@@ -83,6 +83,9 @@
         "runtimeIssuanceConfigMap": {
           "$ref": "#/$defs/helm-values.app.runtimeIssuanceConfigMap"
         },
+        "leafKeyCurve": {
+          "$ref": "#/$defs/helm-values.app.leafKeyCurve"
+        },
         "trustDomain": {
           "$ref": "#/$defs/helm-values.app.trustDomain"
         }
@@ -514,6 +517,16 @@
     "helm-values.app.runtimeIssuanceConfigMap": {
       "default": "",
       "description": "Name of a ConfigMap in the installation namespace to watch, providing runtime configuration of an issuer to use.\n\nThe \"issuer-name\", \"issuer-kind\" and \"issuer-group\" keys must be present in the ConfigMap for it to be used.",
+      "type": "string"
+    },
+    "helm-values.app.leafKeyCurve": {
+      "default": "P-256",
+      "description": "The elliptic curve of the private key generated for each pod's certificate:\nP-256, P-384 or P-521.",
+      "enum": [
+        "P-256",
+        "P-384",
+        "P-521"
+      ],
       "type": "string"
     },
     "helm-values.app.trustDomain": {
