@@ -234,6 +234,14 @@ extraCertificateRequestAnnotations: app=csi-driver-spiffe,foo=bar
 > ```
 
 The Trust Domain for this driver.
+#### **app.leafKeyCurve** ~ `string`
+> Default value:
+> ```yaml
+> P-256
+> ```
+
+The elliptic curve of the private key generated for each pod's certificate:
+P-256, P-384 or P-521.
 #### **app.name** ~ `string`
 > Default value:
 > ```yaml

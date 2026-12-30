@@ -73,6 +73,10 @@ type OptionsCertManager struct {
 	// appear in signed certificate's URI SANs.
 	TrustDomain string
 
+	// LeafKeyCurve names the elliptic curve of each volume's private key:
+	// P-256 (default), P-384 or P-521.
+	LeafKeyCurve string
+
 	// CertificateRequestAnnotations are annotations that are to be added to certificate requests created by the driver
 	CertificateRequestAnnotations map[string]string
 
@@ -137,6 +141,8 @@ func (o *Options) addCertManagerFlags(fs *pflag.FlagSet) {
 
 	fs.StringVar(&o.CertManager.TrustDomain, "trust-domain", "cluster.local",
 		"The trust domain that will be requested for on created CertificateRequests.")
+	fs.StringVar(&o.CertManager.LeafKeyCurve, "leaf-key-curve", "P-256",
+		"The elliptic curve of the private key generated for each volume's certificate: P-256, P-384 or P-521.")
 	fs.DurationVar(&o.CertManager.CertificateRequestDuration, "certificate-request-duration", time.Hour,
 		"The duration that created CertificateRequests will use.")
 

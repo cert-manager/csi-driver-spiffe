@@ -130,6 +130,9 @@ app:
   extraCertificateRequestAnnotations:
   # The Trust Domain for this driver.
   trustDomain: cluster.local
+  # The elliptic curve of the private key generated for each pod's certificate:
+  # P-256, P-384 or P-521.
+  leafKeyCurve: P-256
   # The name for the CSI driver installation.
   name: spiffe.csi.cert-manager.io
   issuer:

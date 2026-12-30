@@ -19,6 +19,7 @@ package driver
 import (
 	"context"
 	"crypto"
+	"crypto/elliptic"
 	"crypto/x509"
 	"encoding/pem"
 	"errors"
@@ -73,6 +74,10 @@ type Options struct {
 	// requested with.
 	// Defaults to 1 hour if empty.
 	CertificateRequestDuration time.Duration
+
+	// LeafKeyCurve is the elliptic curve of the private key generated for each
+	// volume's certificate. Defaults to P-256 if nil.
+	LeafKeyCurve elliptic.Curve
 
 	// CertificateFileName is the name of the file that the signed certificate
 	// will be written to inside the Pod's volume.
@@ -225,7 +230,7 @@ func New(ctx context.Context, log logr.Logger, opts Options) (*Driver, error) {
 			Clock:                clock.RealClock{},
 			Log:                  &mngrLog,
 			NodeID:               opts.NodeID,
-			GeneratePrivateKey:   generatePrivateKey,
+			GeneratePrivateKey:   generatePrivateKey(opts.LeafKeyCurve),
 			GenerateRequest:      d.generateRequest,
 			SignRequest:          signRequest,
 			WriteKeypair:         d.writeKeypair,
